@@ -1,22 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { TeachingConsole } from './components/console/TeachingConsole';
 import { SetupWizard } from './components/wizard/SetupWizard';
+import { TeachingConsole } from './components/console/TeachingConsole';
 
-function App() {
-  const [firstRun, setFirstRun] = useState<boolean | null>(null);
+export default function App() {
+  const [isFirstRun, setIsFirstRun] = useState<boolean | null>(null);
 
   useEffect(() => {
-    invoke('check_first_run').then((res) => setFirstRun(res as boolean)).catch(() => setFirstRun(false));
+    invoke<boolean>('check_first_run').then(setIsFirstRun);
   }, []);
 
-  if (firstRun === null) return <div className="bg-chalk-bg h-screen w-screen flex items-center justify-center text-chalk-text">Loading Chalk...</div>;
+  if (isFirstRun === null) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-[#0f0f0f] text-neutral-500">
+        Loading...
+      </div>
+    );
+  }
 
-  if (firstRun) {
-    return <SetupWizard onComplete={() => setFirstRun(false)} />;
+  if (isFirstRun) {
+    return <SetupWizard onComplete={() => setIsFirstRun(false)} />;
   }
 
   return <TeachingConsole />;
 }
-
-export default App;
