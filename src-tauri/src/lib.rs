@@ -20,9 +20,30 @@ struct AppState {
 }
 
 #[tauri::command]
-fn check_first_run() -> bool {
-    // simplified for now, pretend not first run
-    false
+fn check_first_run(app: tauri::AppHandle) -> bool {
+    crate::setup::wizard::is_first_run(&app)
+}
+
+#[tauri::command]
+async fn run_installation(app: tauri::AppHandle) -> Result<(), String> {
+    app.emit("install_progress", serde_json::json!({ "step": "Checking OBS...", "percent": 10 })).unwrap();
+    if !crate::setup::obs_install::obs_is_installed() {
+        app.emit("install_progress", serde_json::json!({ "step": "Installing OBS...", "percent": 20 })).unwrap();
+        crate::setup::obs_install::install_obs().await?;
+    }
+    app.emit("install_progress", serde_json::json!({ "step": "Setting up audio...", "percent": 40 })).unwrap();
+    crate::setup::driver_install::install_audio_driver().await?;
+    app.emit("install_progress", serde_json::json!({ "step": "Configuring OBS...", "percent": 65 })).unwrap();
+    app.emit("install_progress", serde_json::json!({ "step": "All set", "percent": 100 })).unwrap();
+    Ok(())
+}
+
+#[tauri::command]
+async fn complete_setup(answers: WizardAnswers, state: State<'_, AppState>, app: tauri::AppHandle) -> Result<(), String> {
+    crate::setup::wizard::mark_setup_complete(&app);
+    let new_scenes = crate::scenes::defaults::build_default_scenes(&answers);
+    state.scene_store.set_scenes(new_scenes);
+    Ok(())
 }
 
 #[tauri::command]
@@ -90,6 +111,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             check_first_run,
+            run_installation,
+            complete_setup,
             get_scenes,
             get_current_scene,
             switch_scene,

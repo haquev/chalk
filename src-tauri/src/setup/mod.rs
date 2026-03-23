@@ -1,5 +1,3 @@
-pub mod setup;
-pub mod db;
-pub mod config;
-
-pub fn stub() {}
+pub mod wizard;
+pub mod obs_install;
+pub mod driver_install;

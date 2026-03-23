@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { TeachingConsole } from './components/console/TeachingConsole';
+import { SetupWizard } from './components/wizard/SetupWizard';
 
 function App() {
   const [firstRun, setFirstRun] = useState<boolean | null>(null);
@@ -12,7 +13,7 @@ function App() {
   if (firstRun === null) return <div className="bg-chalk-bg h-screen w-screen flex items-center justify-center text-chalk-text">Loading Chalk...</div>;
 
   if (firstRun) {
-    return <div className="bg-chalk-bg h-screen w-screen flex items-center justify-center text-chalk-text">Wizard coming soon</div>;
+    return <SetupWizard onComplete={() => setFirstRun(false)} />;
   }
 
   return <TeachingConsole />;
