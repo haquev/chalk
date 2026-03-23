@@ -1,35 +1,34 @@
 import { create } from 'zustand';
-import { Scene } from '../types';
-import { invoke } from '@tauri-apps/api/core';
+
+interface Scene {
+  id: string;
+  name: string;
+  type: 'slides' | 'webcam' | 'screen' | 'canvas' | 'custom';
+  obsSceneName: string;
+  audioProfile: {
+    micLevel: number;
+    desktopAudioLevel: number;
+    musicLevel: number;
+    noiseReduction: boolean;
+    micMuted: boolean;
+  };
+  thumbnailPath: string | null;
+}
 
 interface SceneStore {
   scenes: Scene[];
   currentSceneId: string | null;
+  isTransitioning: boolean;
   setScenes: (scenes: Scene[]) => void;
-  setCurrentScene: (id: string) => void;
-  fetchScenes: () => Promise<void>;
-  switchScene: (id: string) => Promise<void>;
+  setCurrentSceneId: (id: string) => void;
+  setTransitioning: (v: boolean) => void;
 }
 
 export const useSceneStore = create<SceneStore>((set) => ({
   scenes: [],
   currentSceneId: null,
+  isTransitioning: false,
   setScenes: (scenes) => set({ scenes }),
-  setCurrentScene: (id) => set({ currentSceneId: id }),
-  fetchScenes: async () => {
-    try {
-      const dbScenes = await invoke<Scene[]>('get_scenes');
-      const curr = await invoke<Scene>('get_current_scene').catch(() => null);
-      set({ scenes: dbScenes, currentSceneId: curr?.id || null });
-    } catch(err) {
-      console.error(err);
-    }
-  },
-  switchScene: async (id) => {
-    try {
-      await invoke('switch_scene', { sceneId: id });
-    } catch (e) {
-      console.error(e);
-    }
-  }
+  setCurrentSceneId: (id) => set({ currentSceneId: id }),
+  setTransitioning: (v) => set({ isTransitioning: v }),
 }));
