@@ -1,83 +1,66 @@
-use crate::audio::router::AudioRouter;
-use crate::obs::client::ObsClient;
-use crate::scenes::models::Scene;
 use std::sync::Arc;
+use tokio::sync::Mutex;
+use crate::scenes::models::{Scene, SceneType};
+use crate::audio::profiles::AudioProfile;
 
 pub struct SceneStore {
-    pub scenes: std::sync::Mutex<Vec<Scene>>,
-    pub current_scene_id: std::sync::Mutex<Option<String>>,
-    pub is_transitioning: std::sync::Mutex<bool>,
-}
-
-#[derive(Debug)]
-pub enum SceneError {
-    TransitionInProgress,
-    NotFound,
-    Other(String),
+    scenes: Vec<Scene>,
+    current_scene_id: Option<String>,
+    is_transitioning: bool,
 }
 
 impl SceneStore {
     pub fn new() -> Self {
         Self {
-            scenes: std::sync::Mutex::new(vec![]),
-            current_scene_id: std::sync::Mutex::new(None),
-            is_transitioning: std::sync::Mutex::new(false),
+            scenes: vec![],
+            current_scene_id: None,
+            is_transitioning: false,
         }
     }
 
-    pub fn set_scenes(&self, new_scenes: Vec<Scene>) {
-        *self.scenes.lock().unwrap() = new_scenes;
+    pub fn load_scenes(&mut self, scenes: Vec<Scene>) {
+        self.scenes = scenes;
     }
 
     pub fn get_scenes(&self) -> Vec<Scene> {
-        self.scenes.lock().unwrap().clone()
+        self.scenes.clone()
     }
 
-    pub fn get_current_scene(&self) -> Option<Scene> {
-        let curr_id = self.current_scene_id.lock().unwrap().clone()?;
-        self.scenes.lock().unwrap().iter().find(|s| s.id == curr_id).cloned()
+    pub fn get_current(&self) -> Option<&Scene> {
+        self.current_scene_id.as_ref()
+            .and_then(|id| self.scenes.iter().find(|s| &s.id == id))
     }
 
     pub async fn switch_to(
-        &self,
+        &mut self,
         scene_id: &str,
-        audio_router: &AudioRouter,
-        obs_client: &ObsClient,
-    ) -> Result<(), SceneError> {
-        let mut is_trans = self.is_transitioning.lock().unwrap();
-        if *is_trans {
-            return Err(SceneError::TransitionInProgress);
+        obs: &crate::obs::client::ObsClient,
+    ) -> Result<(), anyhow::Error> {
+        if self.current_scene_id.as_deref() == Some(scene_id) {
+            return Ok(());
         }
-        
-        {
-            let curr = self.current_scene_id.lock().unwrap();
-            if curr.as_deref() == Some(scene_id) {
-                return Ok(());
-            }
+        if self.is_transitioning {
+            return Ok(());
         }
 
-        let scenes = self.scenes.lock().unwrap();
-        let scene = scenes.iter().find(|s| s.id == scene_id).cloned().ok_or(SceneError::NotFound)?;
-        drop(scenes);
+        let scene = self.scenes.iter()
+            .find(|s| s.id == scene_id)
+            .ok_or_else(|| anyhow::anyhow!("Scene not found"))?
+            .clone();
 
-        *is_trans = true;
-        drop(is_trans); // Unlock before async
+        self.is_transitioning = true;
 
         // Audio FIRST
-        if let Err(e) = audio_router.apply_profile(&scene.audio_profile).await {
-            *self.is_transitioning.lock().unwrap() = false;
-            return Err(SceneError::Other(e));
-        }
+        obs.set_input_volume("Mic/Aux", scene.audio_profile.mic_level).await?;
+        obs.set_input_volume("Desktop Audio", scene.audio_profile.desktop_audio_level).await?;
+        obs.set_input_mute("Mic/Aux", scene.audio_profile.mic_muted).await?;
 
-        // obs SECOND
-        if let Err(e) = obs_client.set_current_scene(&scene.obs_scene_name).await {
-            *self.is_transitioning.lock().unwrap() = false;
-            return Err(SceneError::Other(e));
-        }
+        // Video SECOND
+        obs.set_current_scene(&scene.obs_scene_name).await?;
 
-        *self.current_scene_id.lock().unwrap() = Some(scene_id.to_string());
-        *self.is_transitioning.lock().unwrap() = false;
-        
+        self.current_scene_id = Some(scene_id.to_string());
+        self.is_transitioning = false;
+
         Ok(())
     }
 }
