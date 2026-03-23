@@ -1,0 +1,362 @@
+   Compiling chalk v0.1.0 (/Users/abdulhaque/chalk/src-tauri)
+error[E0432]: unresolved import `futures_util`
+ --> src/obs/client.rs:2:5
+  |
+2 | use futures_util::{StreamExt, SinkExt};
+  |     ^^^^^^^^^^^^ use of unresolved module or unlinked crate `futures_util`
+  |
+  = help: if you wanted to use a crate named `futures_util`, use `cargo add futures_util` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `url`
+ --> src/obs/client.rs:6:5
+  |
+6 | use url::Url;
+  |     ^^^ use of unresolved module or unlinked crate `url`
+  |
+  = help: if you wanted to use a crate named `url`, use `cargo add url` to add it to your `Cargo.toml`
+
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `futures_util`
+  --> src/obs/client.rs:12:30
+   |
+12 | ...c<Mutex<Option<futures_util::stream::SplitSink<t...
+   |                   ^^^^^^^^^^^^ use of unresolved module or unlinked crate `futures_util`
+   |
+   = help: if you wanted to use a crate named `futures_util`, use `cargo add futures_util` to add it to your `Cargo.toml`
+
+error[E0603]: struct import `AudioProfile` is private
+  --> src/audio/router.rs:1:29
+   |
+ 1 | use crate::audio::profiles::AudioProfile;
+   |                             ^^^^^^^^^^^^ private struct import
+   |
+note: the struct import `AudioProfile` is defined here...
+  --> src/audio/profiles.rs:1:29
+   |
+ 1 | use crate::scenes::models::{AudioProfile, SceneType};
+   |                             ^^^^^^^^^^^^
+note: ...and refers to the struct `AudioProfile` which is defined here
+  --> src/scenes/models.rs:24:1
+   |
+24 | pub struct AudioProfile {
+   | ^^^^^^^^^^^^^^^^^^^^^^^ you could import this directly
+help: import `AudioProfile` directly
+   |
+ 1 - use crate::audio::profiles::AudioProfile;
+ 1 + use scenes::models::AudioProfile;
+   |
+
+error[E0603]: struct import `AudioProfile` is private
+  --> src/scenes/state.rs:4:29
+   |
+ 4 | use crate::audio::profiles::AudioProfile;
+   |                             ^^^^^^^^^^^^ private struct import
+   |
+note: the struct import `AudioProfile` is defined here...
+  --> src/audio/profiles.rs:1:29
+   |
+ 1 | use crate::scenes::models::{AudioProfile, SceneType};
+   |                             ^^^^^^^^^^^^
+note: ...and refers to the struct `AudioProfile` which is defined here
+  --> src/scenes/models.rs:24:1
+   |
+24 | pub struct AudioProfile {
+   | ^^^^^^^^^^^^^^^^^^^^^^^ you could import this directly
+help: import `AudioProfile` directly
+   |
+ 4 - use crate::audio::profiles::AudioProfile;
+ 4 + use scenes::models::AudioProfile;
+   |
+
+warning: unused import: `std::sync::Arc`
+ --> src/scenes/state.rs:1:5
+  |
+1 | use std::sync::Arc;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `tokio::sync::Mutex`
+ --> src/scenes/state.rs:2:5
+  |
+2 | use tokio::sync::Mutex;
+  |     ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `SceneType`
+ --> src/scenes/state.rs:3:36
+  |
+3 | use crate::scenes::models::{Scene, SceneType};
+  |                                    ^^^^^^^^^
+
+error[E0277]: `?` couldn't convert the error to `std::string::String`
+  --> src/audio/router.rs:19:77
+   |
+19 | ...   self.obs_client.set_input_volume("Mic/Aux", profile.mic_level).await?;
+   |       --------------------------------------------------------------------^ unsatisfied trait bound
+   |       |
+   |       this can't be annotated with `?` because it has type `Result<_, anyhow::Error>`
+   |
+   = help: the trait `From<anyhow::Error>` is not implemented for `std::string::String`
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: the following other types implement trait `From<T>`:
+             `std::string::String` implements `From<&mut str>`
+             `std::string::String` implements `From<&std::string::String>`
+             `std::string::String` implements `From<&str>`
+             `std::string::String` implements `From<AssetKey>`
+             `std::string::String` implements `From<Box<str>>`
+             `std::string::String` implements `From<Cow<'_, str>>`
+             `std::string::String` implements `From<Uuid>`
+             `std::string::String` implements `From<char>`
+             `std::string::String` implements `From<tauri::Url>`
+
+error[E0277]: `?` couldn't convert the error to `std::string::String`
+  --> src/audio/router.rs:20:93
+   |
+20 | ...   self.obs_client.set_input_volume("Desktop Audio", profile.desktop_audio_level).await?;
+   |       ------------------------------------------------------------------------------------^ unsatisfied trait bound
+   |       |
+   |       this can't be annotated with `?` because it has type `Result<_, anyhow::Error>`
+   |
+   = help: the trait `From<anyhow::Error>` is not implemented for `std::string::String`
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: the following other types implement trait `From<T>`:
+             `std::string::String` implements `From<&mut str>`
+             `std::string::String` implements `From<&std::string::String>`
+             `std::string::String` implements `From<&str>`
+             `std::string::String` implements `From<AssetKey>`
+             `std::string::String` implements `From<Box<str>>`
+             `std::string::String` implements `From<Cow<'_, str>>`
+             `std::string::String` implements `From<Uuid>`
+             `std::string::String` implements `From<char>`
+             `std::string::String` implements `From<tauri::Url>`
+
+error[E0277]: `?` couldn't convert the error to `std::string::String`
+  --> src/audio/router.rs:21:75
+   |
+21 | ...   self.obs_client.set_input_mute("Mic/Aux", profile.mic_muted).await?;
+   |       ------------------------------------------------------------------^ unsatisfied trait bound
+   |       |
+   |       this can't be annotated with `?` because it has type `Result<_, anyhow::Error>`
+   |
+   = help: the trait `From<anyhow::Error>` is not implemented for `std::string::String`
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: the following other types implement trait `From<T>`:
+             `std::string::String` implements `From<&mut str>`
+             `std::string::String` implements `From<&std::string::String>`
+             `std::string::String` implements `From<&str>`
+             `std::string::String` implements `From<AssetKey>`
+             `std::string::String` implements `From<Box<str>>`
+             `std::string::String` implements `From<Cow<'_, str>>`
+             `std::string::String` implements `From<Uuid>`
+             `std::string::String` implements `From<char>`
+             `std::string::String` implements `From<tauri::Url>`
+
+error[E0282]: type annotations needed for `(_, _)`
+  --> src/obs/client.rs:27:13
+   |
+27 | ... let (ws_stream, _) = connect_async(url).await?;
+   |         ^^^^^^^^^^^^^^
+28 | ... let (mut write, mut read) = ws_stream.split();
+   |                                 --------- type must be known at this point
+   |
+help: consider giving this pattern a type, where the placeholders `_` are specified
+   |
+27 |         let (ws_stream, _): (_, _) = connect_async(url).await?;
+   |                           ++++++++
+
+error[E0282]: type annotations needed
+  --> src/obs/client.rs:31:28
+   |
+31 |         if let Some(msg) = read.next().await {
+   |                            ^^^^ cannot infer type
+
+error[E0282]: type annotations needed
+  --> src/obs/client.rs:43:21
+   |
+43 | ...   write.send(Message::Text(identify.to_string()...
+   |       ^^^^^ cannot infer type
+
+error[E0282]: type annotations needed
+  --> src/obs/client.rs:56:44
+   |
+56 | ...                   if m.is_err() { break; }
+   |                          ^ cannot infer type
+
+error[E0282]: type annotations needed
+  --> src/obs/client.rs:81:13
+   |
+81 |         let mut sender = self.sender.lock().await;
+   |             ^^^^^^^^^^
+82 |         if let Some(s) = sender.as_mut() {
+   |                          ------ type must be known at this point
+   |
+help: consider giving `sender` an explicit type
+   |
+81 |         let mut sender: /* Type */ = self.sender.lock().await;
+   |                       ++++++++++++
+
+error[E0282]: type annotations needed
+  --> src/obs/client.rs:83:13
+   |
+83 | ...   s.send(Message::Text(req.to_string())).await?;
+   |       ^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/obs/client.rs:101:13
+    |
+101 |         let mut sender = self.sender.lock().await;
+    |             ^^^^^^^^^^
+102 |         if let Some(s) = sender.as_mut() {
+    |                          ------ type must be known at this point
+    |
+help: consider giving `sender` an explicit type
+    |
+101 |         let mut sender: /* Type */ = self.sender.lock().await;
+    |                       ++++++++++++
+
+error[E0282]: type annotations needed
+   --> src/obs/client.rs:103:13
+    |
+103 | ...   s.send(Message::Text(req.to_string())).await?;
+    |       ^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> src/obs/client.rs:121:13
+    |
+121 |         let mut sender = self.sender.lock().await;
+    |             ^^^^^^^^^^
+122 |         if let Some(s) = sender.as_mut() {
+    |                          ------ type must be known at this point
+    |
+help: consider giving `sender` an explicit type
+    |
+121 |         let mut sender: /* Type */ = self.sender.lock().await;
+    |                       ++++++++++++
+
+error[E0282]: type annotations needed
+   --> src/obs/client.rs:123:13
+    |
+123 | ...   s.send(Message::Text(req.to_string())).await?;
+    |       ^ cannot infer type
+
+error[E0599]: no method named `emit` found for struct `AppHandle<R>` in the current scope
+   --> src/lib.rs:42:9
+    |
+ 42 |     app.emit("scene_switched", serde_json::json!({...
+    |         ^^^^
+    |
+   ::: /Users/abdulhaque/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.10.3/src/lib.rs:952:6
+    |
+952 |   fn emit<S: Serialize + Clone>(&self, event: &str...
+    |      ---- the method is available for `AppHandle` here
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: there is a method `exit` with a similar name, but with different arguments
+   --> /Users/abdulhaque/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.10.3/src/app.rs:532:3
+    |
+532 |   pub fn exit(&self, exit_code: i32) {
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: trait `Emitter` which provides `emit` is implemented but not in scope; perhaps you want to import it
+    |
+  1 + use tauri::Emitter;
+    |
+
+error[E0592]: duplicate definitions with name `for_scene_type`
+  --> src/audio/profiles.rs:4:5
+   |
+ 4 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ duplicate definitions for `for_scene_type`
+   |
+  ::: src/scenes/models.rs:33:5
+   |
+33 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ----------------------------------------------------- other definition for `for_scene_type`
+
+error[E0034]: multiple applicable items in scope
+  --> src/scenes/defaults.rs:13:38
+   |
+13 | ...udioProfile::for_scene_type(&SceneType::Webcam),
+   |                 ^^^^^^^^^^^^^^ multiple `for_scene_type` found
+   |
+note: candidate #1 is defined in an impl for the type `AudioProfile`
+  --> src/scenes/models.rs:33:5
+   |
+33 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl for the type `AudioProfile`
+  --> src/audio/profiles.rs:4:5
+   |
+ 4 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0034]: multiple applicable items in scope
+  --> src/scenes/defaults.rs:23:42
+   |
+23 | ...udioProfile::for_scene_type(&SceneType::Slides),
+   |                 ^^^^^^^^^^^^^^ multiple `for_scene_type` found
+   |
+note: candidate #1 is defined in an impl for the type `AudioProfile`
+  --> src/scenes/models.rs:33:5
+   |
+33 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl for the type `AudioProfile`
+  --> src/audio/profiles.rs:4:5
+   |
+ 4 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0034]: multiple applicable items in scope
+  --> src/scenes/defaults.rs:32:42
+   |
+32 | ...udioProfile::for_scene_type(&SceneType::Slides),
+   |                 ^^^^^^^^^^^^^^ multiple `for_scene_type` found
+   |
+note: candidate #1 is defined in an impl for the type `AudioProfile`
+  --> src/scenes/models.rs:33:5
+   |
+33 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl for the type `AudioProfile`
+  --> src/audio/profiles.rs:4:5
+   |
+ 4 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0034]: multiple applicable items in scope
+  --> src/scenes/defaults.rs:43:42
+   |
+43 | ...udioProfile::for_scene_type(&SceneType::Screen),
+   |                 ^^^^^^^^^^^^^^ multiple `for_scene_type` found
+   |
+note: candidate #1 is defined in an impl for the type `AudioProfile`
+  --> src/scenes/models.rs:33:5
+   |
+33 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl for the type `AudioProfile`
+  --> src/audio/profiles.rs:4:5
+   |
+ 4 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0034]: multiple applicable items in scope
+  --> src/scenes/defaults.rs:53:38
+   |
+53 | ...udioProfile::for_scene_type(&SceneType::Canvas),
+   |                 ^^^^^^^^^^^^^^ multiple `for_scene_type` found
+   |
+note: candidate #1 is defined in an impl for the type `AudioProfile`
+  --> src/scenes/models.rs:33:5
+   |
+33 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl for the type `AudioProfile`
+  --> src/audio/profiles.rs:4:5
+   |
+ 4 |     pub fn for_scene_type(scene_type: &SceneType) -> Self {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0034, E0277, E0282, E0432, E0433, E0592, E0599, E0603.
+For more information about an error, try `rustc --explain E0034`.
+warning: `chalk` (lib) generated 3 warnings
+error: could not compile `chalk` (lib) due to 25 previous errors; 3 warnings emitted

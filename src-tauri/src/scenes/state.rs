@@ -1,7 +1,6 @@
 use std::sync::Arc;
 use tokio::sync::Mutex;
-use crate::scenes::models::{Scene, SceneType};
-use crate::audio::profiles::AudioProfile;
+use crate::scenes::models::{Scene, SceneType, AudioProfile};
 
 pub struct SceneStore {
     scenes: Vec<Scene>,

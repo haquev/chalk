@@ -7,6 +7,7 @@ pub mod setup;
 
 use tauri::State;
 use tauri::Manager;
+use tauri::Emitter;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 

@@ -5,11 +5,13 @@ use std::sync::Arc;
 use tokio::sync::Mutex;
 use url::Url;
 
+type WsSender = futures_util::stream::SplitSink<tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>, Message>;
+
 pub struct ObsClient {
     connected: Arc<Mutex<bool>>,
     ws_url: String,
     password: Option<String>,
-    sender: Arc<Mutex<Option<futures_util::stream::SplitSink<tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>, Message>>>>,
+    sender: Arc<Mutex<Option<WsSender>>>,
 }
 
 impl ObsClient {
@@ -24,7 +26,7 @@ impl ObsClient {
 
     pub async fn connect(&self) -> Result<(), anyhow::Error> {
         let url = Url::parse(&self.ws_url)?;
-        let (ws_stream, _) = connect_async(url).await?;
+        let (ws_stream, _): (tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>, _) = connect_async(url).await?;
         let (mut write, mut read) = ws_stream.split();
 
         // Wait for Hello (op 0)
@@ -78,8 +80,8 @@ impl ObsClient {
             }
         });
         
-        let mut sender = self.sender.lock().await;
-        if let Some(s) = sender.as_mut() {
+        let mut sender_guard = self.sender.lock().await;
+        if let Some(s) = sender_guard.as_mut() {
             s.send(Message::Text(req.to_string())).await?;
         }
         Ok(())
@@ -98,8 +100,8 @@ impl ObsClient {
             }
         });
         
-        let mut sender = self.sender.lock().await;
-        if let Some(s) = sender.as_mut() {
+        let mut sender_guard = self.sender.lock().await;
+        if let Some(s) = sender_guard.as_mut() {
             s.send(Message::Text(req.to_string())).await?;
         }
         Ok(())
